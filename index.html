@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tip3r — Tether WDK Testnet Tipping</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --gold-50: #fffbe6;
+        --gold-100: #fff0b3;
+        --gold-200: #f7da73;
+        --gold-300: #e9be47;
+        --gold-400: #d19b24;
+        --gold-500: #a67410;
+        --gold-600: #785108;
+        --obsidian: #1d1609;
+        --obsidian-soft: #2e220d;
+        --card-bg: rgba(255, 250, 232, 0.86);
+        --card-border: rgba(120, 81, 8, 0.28);
+        --text: #1f1606;
+        --muted: #5e4718;
+        --success: #0f766e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 360px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(255, 248, 200, 0.9) 0%, transparent 45%),
+          radial-gradient(circle at 90% 92%, rgba(166, 116, 16, 0.45) 0%, transparent 50%),
+          linear-gradient(155deg, #f9e38a 0%, #e5b842 46%, #b88218 100%);
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      .container {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(29, 22, 9, 0.35);
+        border: 1px solid rgba(255, 235, 160, 0.8);
+      }
+
+      .brand {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: var(--obsidian);
+      }
+
+      .subtitle {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--gold-600);
+      }
+
+      .conn-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        background: rgba(29, 22, 9, 0.12);
+        color: var(--obsidian);
+      }
+
+      .conn-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #9ca3af;
+      }
+
+      .conn-pill.connected .conn-dot {
+        background: #16a34a;
+        box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25);
+      }
+
+      .testnet-badge {
+        background: linear-gradient(90deg, #2b1f09 0%, #44310c 50%, #2b1f09 100%);
+        border: 1px solid #f7da73;
+        color: #ffe88a;
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 11px;
+        font-weight: 800;
+        text-align: center;
+        letter-spacing: 0.04em;
+        box-shadow: 0 2px 6px rgba(29, 22, 9, 0.22);
+      }
+
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        box-shadow: 0 4px 12px rgba(68, 46, 7, 0.12);
+        backdrop-filter: blur(6px);
+      }
+
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      select,
+      input,
+      textarea {
+        width: 100%;
+        padding: 7px 9px;
+        border: 1px solid rgba(120, 81, 8, 0.3);
+        border-radius: 7px;
+        font-size: 12px;
+        color: var(--obsidian);
+        background: rgba(255, 255, 255, 0.92);
+        outline: none;
+        font-family: inherit;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 48px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+      }
+
+      select:focus,
+      input:focus,
+      textarea:focus {
+        border-color: var(--gold-500);
+        box-shadow: 0 0 0 2px rgba(209, 155, 36, 0.3);
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+      }
+
+      .row > label {
+        flex: 1;
+      }
+
+      .action-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      button {
+        border: 1px solid rgba(255, 232, 138, 0.45);
+        border-radius: 7px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        background: linear-gradient(180deg, #3c2b0c 0%, #1d1609 100%);
+        color: #ffe88a;
+        transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+        box-shadow: 0 2px 5px rgba(29, 22, 9, 0.2);
+      }
+
+      button:hover:not(:disabled) {
+        filter: brightness(1.12);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      button.gold-btn {
+        background: linear-gradient(180deg, #f7d969 0%, #d19b24 100%);
+        color: var(--obsidian);
+        border-color: #9e6e0e;
+      }
+
+      button.ghost-btn {
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--obsidian);
+        border: 1px solid rgba(120, 81, 8, 0.32);
+        box-shadow: none;
+        padding: 4px 8px;
+        font-size: 10.5px;
+      }
+
+      .balance-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(120, 81, 8, 0.18);
+        padding-top: 8px;
+        gap: 8px;
+      }
+
+      .balance-label {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .balance-value {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--obsidian);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .address-line {
+        font-size: 11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: var(--gold-600);
+        word-break: break-all;
+        background: rgba(255, 255, 255, 0.6);
+        border: 1px dashed rgba(120, 81, 8, 0.3);
+        border-radius: 6px;
+        padding: 5px 7px;
+      }
+
+      .tip-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        border-top: 1px solid rgba(120, 81, 8, 0.22);
+        padding-top: 9px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      details.seed-details {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      details.seed-details summary {
+        cursor: pointer;
+        font-weight: 700;
+        user-select: none;
+      }
+
+      details.seed-details textarea {
+        margin-top: 6px;
+      }
+
+      pre#output {
+        margin: 0;
+        padding: 10px;
+        background: linear-gradient(180deg, #241b0b 0%, #161005 100%);
+        color: #f9e38a;
+        border: 1px solid rgba(247, 218, 115, 0.35);
+        border-radius: 8px;
+        font-size: 11px;
+        line-height: 1.45;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 145px;
+        overflow-y: auto;
+      }
+
+      .explorer-link {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--obsidian);
+        background: rgba(255, 240, 179, 0.9);
+        border: 1px solid rgba(120, 81, 8, 0.35);
+        border-radius: 6px;
+        padding: 5px 8px;
+        text-decoration: none;
+        text-align: center;
+      }
+
+      .explorer-link:hover {
+        background: #fff8d6;
+      }
+
+      .hint {
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #3d2c0b;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div class="brand-group">
+          <img class="brand-icon" src="icons/icon48.png" alt="Tip3r icon" />
+          <div>
+            <h1 class="brand">Tip3r</h1>
+            <div class="subtitle">Tether WDK EVM Wallet</div>
+          </div>
+        </div>
+        <div id="conn-pill" class="conn-pill">
+          <span class="conn-dot"></span>
+          <span id="conn-status">Offline</span>
+        </div>
+      </header>
+
+      <div class="testnet-badge" role="status">
+        TESTNET ONLY &mdash; No Real Money
+      </div>
+
+      <section class="card">
+        <div class="row">
+          <label for="network-select">
+            Testnet Network (10 EVM Chains)
+            <select id="network-select"></select>
+          </label>
+          <button id="connect-btn" class="gold-btn" type="button">Connect</button>
+        </div>
+
+        <details class="seed-details">
+          <summary>Custom testnet seed phrase (optional)</summary>
+          <textarea
+            id="seed-input"
+            placeholder="Leave empty to use the public demo testnet mnemonic"
+            spellcheck="false"
+            autocomplete="off"
+          ></textarea>
+        </details>
+
+        <div class="balance-box">
+          <div>
+            <div class="balance-label">Balance</div>
+            <div id="balance-display" class="balance-value">&mdash;</div>
+          </div>
+          <button id="refresh-btn" class="ghost-btn" type="button" disabled>
+            Refresh
+          </button>
+        </div>
+
+        <div id="address-display" class="address-line" hidden></div>
+
+        <div class="action-grid">
+          <button id="receive-btn" type="button" disabled>Receive</button>
+          <button id="tip-toggle-btn" class="gold-btn" type="button" disabled>
+            Tip
+          </button>
+        </div>
+
+        <div id="tip-panel" class="tip-panel" hidden>
+          <label for="recipient-input">
+            Receiver Wallet Address
+            <input
+              id="recipient-input"
+              type="text"
+              placeholder="Paste 0x... receiver address"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+
+          <label for="amount-input">
+            <span id="amount-label">Tip Amount (ETH)</span>
+            <input
+              id="amount-input"
+              type="text"
+              inputmode="decimal"
+              placeholder="0.01"
+              value="0.01"
+              autocomplete="off"
+            />
+          </label>
+
+          <div class="action-grid">
+            <button id="quote-btn" type="button" disabled>Quote Fee</button>
+            <button id="send-btn" class="gold-btn" type="button" disabled>
+              Send Tip
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <pre id="output">Select one of the 10 testnets and click "Connect" to derive your WDK testnet wallet.</pre>
+
+      <a id="explorer-link" class="explorer-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+        View Transaction on Block Explorer &rarr;
+      </a>
+
+      <p class="hint">
+        Demo uses a public BIP-39 test mnemonic unless you enter your own. Never use real funds.
+      </p>
+    </main>
+
+    <script type="module" src="/src/popup.ts"></script>
+  </body>
+</html>
